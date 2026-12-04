@@ -1,8 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-test("index.html exists and has valid structure", () => {
+test("repository files, AGPL-3.0 license, trilingual UI and scientific DOI are present", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  assert.ok(html.length > 1000);
-  assert.match(html, /<html/i);
+  const readme = fs.readFileSync("README.md", "utf8");
+  const license = fs.readFileSync("LICENSE", "utf8");
+  assert.match(license, /GNU AFFERO GENERAL PUBLIC LICENSE/);
+  assert.match(html, /SPDX-License-Identifier: AGPL-3.0-or-later/);
+  assert.match(html, /data-lang="es"/);
+  assert.match(html, /data-lang="fr"/);
+  assert.match(html, /data-lang="en"/);
+  assert.match(readme, /10\.1113\/jphysiol\.1952\.sp004764/);
 });

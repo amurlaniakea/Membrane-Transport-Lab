@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<!--
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+  Repository: https://github.com/amurlaniakea/Membrane-Transport-Lab
+-->
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Membrane-Transport-Lab — Action Potential & Ion Channels</title>
+  <style>
+    :root {
+      --bg-app: #070b14;
+      --bg-surface: #0f172a;
+      --bg-surface-2: #162038;
+      --bg-canvas: #060a12;
+      --border: #22304d;
+      --border-strong: #334873;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #38bdf8;
+      --accent-na: #f59e0b;
+      --accent-na-glow: rgba(245, 158, 11, 0.35);
+      --accent-k: #10b981;
+      --accent-k-glow: rgba(16, 185, 129, 0.35);
+      --accent-pump: #a855f7;
+      --accent-danger: #ef4444;
+      --accent-ok: #22c55e;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f8fafc;
+      --bg-canvas: #0c1322;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-blue: #0284c7;
+      --accent-na: #d97706;
+      --accent-na-glow: rgba(217, 119, 6, 0.25);
+      --accent-k: #059669;
+      --accent-k-glow: rgba(5, 150, 105, 0.25);
+      --accent-pump: #7e22ce;
+      --accent-danger: #dc2626;
+      --accent-ok: #16a34a;
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.2));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-k));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.35rem 0.65rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-blue);
+      color: #04101f;
+    }
+
+    .icon-btn, .gh-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.42rem 0.75rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .icon-btn:hover, .gh-link:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+
+    /* Main Grid */
+    main {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.1rem 1.25rem 2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    /* Status & Telemetry Banner */
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.85rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 0.15rem;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-top: 0.2rem;
+      width: fit-content;
+    }
+
+    .phase-rest { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .phase-depol { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); }
+    .phase-repol { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); }
+    .phase-hyper { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.5); }
+
+    /* Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .hint-chip {
+      font-size: 0.72rem;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: manipulation;
+    }
+
+    #membraneCanvas {
+      height: 360px;
+      cursor: pointer;
+    }
+
+    #scopeCanvas {
+      height: 270px;
+    }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+    }
+
+    .control-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .control-block label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.5rem 0.8rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      border-color: #fbbf24;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      border-color: #fef08a;
+    }
+
+    .btn-sub {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent-blue);
+    }
+
+    .btn-toggle.blocked {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    html[data-theme="light"] .btn-toggle.blocked {
+      color: #b91c1c;
+    }
+
+    /* Gate Bars */
+    .gates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+
+    .gate-card {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.65rem;
+    }
+
+    .gate-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    /* Didactic & Scientific Section */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.1rem;
+    }
+
+    @media (max-width: 900px) {
+      .edu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .didactic-box {
+      background: var(--bg-surface-2);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .didactic-box strong {
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 0.25rem;
+      font-size: 0.94rem;
+    }
+
+    .legend-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .ref-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .ref-list li {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.75rem;
+    }
+
+    .ref-list a {
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .ref-list a:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast feedback */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-blue);
+      color: var(--text-primary);
+      padding: 0.6rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-card);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 1.15rem 1.25rem;
+      margin-top: auto;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.45rem;
+    }
+
+    .motto {
+      font-style: italic;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .footer-links a {
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .sig-mago {
+      color: #22c55e;
+      font-weight: 800;
+    }
+
+    .sig-spain {
+      color: #ef4444;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="7" cy="7" r="3.5" fill="#f59e0b" />
+            <circle cx="17" cy="17" r="3.5" fill="#10b981" />
+            <path d="M3 12H21" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2" />
+            <path d="M12 3V21" stroke="#a855f7" stroke-width="2" />
+          </svg>
+        </div>
+        <div>
+          <h1 data-i18n="appTitle">Membrane-Transport-Lab</h1>
+          <p data-i18n="appSubtitle">Potencial de Acción, Canales Iónicos Voltaje-Dependientes y Bomba Na⁺/K⁺-ATPasa</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="pill-group" role="group" aria-label="Language selector">
+          <button type="button" class="pill-btn active" data-lang="es">ES</button>
+          <button type="button" class="pill-btn" data-lang="fr">FR</button>
+          <button type="button" class="pill-btn" data-lang="en">EN</button>
+        </div>
+
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle theme">
+          <span id="themeIcon">☀️</span>
+          <span data-i18n="themeBtn">Modo Claro</span>
+        </button>
+
+        <a class="gh-link" href="https://github.com/amurlaniakea/Membrane-Transport-Lab" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Real-time Electrophysiological Telemetry -->
+    <section class="telemetry-bar" aria-label="Electrophysiological telemetry">
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="vmLabel">Potencial de Membrana (Vm)</span>
+        <span class="stat-value" id="vmDisplay" style="color: var(--accent-blue);">-70.0 mV</span>
+        <span class="stat-sub" data-i18n="vmSub">Reposo: -70 mV | Umbral: -55 mV</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="phaseLabel">Fase Fisiológica</span>
+        <span class="phase-badge phase-rest" id="phaseBadge" data-i18n="phaseRest">Potencial de Reposo</span>
+        <span class="stat-sub" id="phaseNernst">E_Na: +66 mV | E_K: -97 mV</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="inaLabel">Corriente Sodio (I_Na)</span>
+        <span class="stat-value" id="inaDisplay" style="color: var(--accent-na);">0.00 µA/cm²</span>
+        <span class="stat-sub" data-i18n="inaSub">Entrada despolarizante (m³·h)</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="ikLabel">Corriente Potasio (I_K)</span>
+        <span class="stat-value" id="ikDisplay" style="color: var(--accent-k);">0.00 µA/cm²</span>
+        <span class="stat-sub" data-i18n="ikSub">Salida repolarizante (n⁴)</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="pumpLabel">Bomba Na⁺/K⁺-ATPasa</span>
+        <span class="stat-value" id="pumpDisplay" style="color: var(--accent-pump);">3 Na⁺ ↑ / 2 K⁺ ↓</span>
+        <span class="stat-sub" id="pumpCycles">Ciclos ATP: 0</span>
+      </div>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <section class="workspace">
+      <!-- Left: Cross-Section Membrane Canvas -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>🧬</span>
+            <span data-i18n="membraneTitle">Sección Transmembrana (Bicapa Lipídica y Proteínas)</span>
+          </h2>
+          <span class="hint-chip" data-i18n="clickHint">Haz clic en la membrana para estimular</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="membraneCanvas"></canvas>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-block">
+            <label for="stimSlider">
+              <span data-i18n="stimIntensity">Intensidad de Estímulo (I_ext)</span>
+              <span id="stimVal" style="font-family: var(--font-mono); color: var(--accent-na);">22 µA/cm²</span>
+            </label>
+            <input type="range" id="stimSlider" min="5" max="45" step="1" value="22" />
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btnStimulate">
+                <span>⚡</span>
+                <span data-i18n="btnStim">Aplicar Estímulo</span>
+              </button>
+              <button type="button" class="btn btn-sub" id="btnSubthreshold" data-i18n="btnSub">
+                Estímulo Subumbral
+              </button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <label>
+              <span data-i18n="pharmaLabel">Farmacología y Control</span>
+              <span id="speedVal" style="font-family: var(--font-mono);">1.0x</span>
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-toggle" id="btnTTX" data-i18n="btnTTX">
+                Bloqueo TTX (Na⁺)
+              </button>
+              <button type="button" class="btn btn-toggle" id="btnTEA" data-i18n="btnTEA">
+                Bloqueo TEA (K⁺)
+              </button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="btnSpeed" data-i18n="btnSpeed">Velocidad: 1.0x</button>
+              <button type="button" class="btn" id="btnPause" data-i18n="btnPause">Pausar</button>
+              <button type="button" class="btn" id="btnReset" data-i18n="btnReset">Reiniciar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Oscilloscope & Hodgkin-Huxley Gate Kinetics -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>📈</span>
+            <span data-i18n="scopeTitle">Osciloscopio Electrofisiológico Vm(t)</span>
+          </h2>
+          <div class="btn-row">
+            <button type="button" class="pill-btn active" id="toggleCurrents" data-i18n="showCurrents">
+              Mostrar I_Na / I_K
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="scopeCanvas"></canvas>
+        </div>
+
+        <div>
+          <div class="stat-label" style="margin-bottom: 0.45rem;" data-i18n="gatesTitle">
+            Cinética de Compuertas Hodgkin-Huxley (Probabilidad 0 → 1)
+          </div>
+          <div class="gates-grid">
+            <div class="gate-card">
+              <div class="gate-top">
+                <span style="color: var(--accent-na);">m (Na⁺ activ.)</span>
+                <span id="gateMVal" style="font-family: var(--font-mono);">0.05</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="gateMBar" style="width: 5%; background: var(--accent-na);"></div>
+              </div>
+            </div>
+
+            <div class="gate-card">
+              <div class="gate-top">
+                <span style="color: #fb7185;">h (Na⁺ inactiv.)</span>
+                <span id="gateHVal" style="font-family: var(--font-mono);">0.60</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="gateHBar" style="width: 60%; background: #fb7185;"></div>
+              </div>
+            </div>
+
+            <div class="gate-card">
+              <div class="gate-top">
+                <span style="color: var(--accent-k);">n (K⁺ activ.)</span>
+                <span id="gateNVal" style="font-family: var(--font-mono);">0.32</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="gateNBar" style="width: 32%; background: var(--accent-k);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="didactic-box" id="didacticExplain">
+          <strong data-i18n="eduHead">Guía Didáctica en Tiempo Real</strong>
+          <span id="eduBody" data-i18n="eduRest">
+            En reposo (-70 mV), la bomba Na⁺/K⁺-ATPasa mantiene alto Na⁺ extracelular (145 mM) y alto K⁺ intracelular (155 mM). Los canales de fuga de K⁺ dominan la permeabilidad basal. Haz clic en la membrana o pulsa «Aplicar Estímulo» para superar el umbral (-55 mV).
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Legend & Peer-Reviewed Scientific Sources -->
+    <section class="edu-grid">
+      <div class="panel">
+        <h3 class="panel-title"><span>🔬</span><span data-i18n="legendTitle">Componentes Moleculares de la Simulación</span></h3>
+        <div class="legend-list">
+          <div class="legend-item">
+            <span class="dot" style="background: var(--accent-na);"></span>
+            <div>
+              <strong data-i18n="legNaTitle">Canal de Na⁺ Voltaje-Dependiente (Nav)</strong>
+              <p data-i18n="legNaDesc">Activación ultrarrápida (m³) al alcanzar -55 mV e inactivación por «bola y cadena» (h) cerca de +35 mV, generando el período refractario absoluto.</p>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: var(--accent-k);"></span>
+            <div>
+              <strong data-i18n="legKTitle">Canal de K⁺ Rectificador Tardío (Kv)</strong>
+              <p data-i18n="legKDesc">Apertura lenta (n⁴) que permite la salida de K⁺ a favor de su gradiente electroquímico, repolarizando la membrana e induciendo hiperpolarización transitoria.</p>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: var(--accent-pump);"></span>
+            <div>
+              <strong data-i18n="legPumpTitle">Bomba Na⁺/K⁺-ATPasa (Transporte Activo)</strong>
+              <p data-i18n="legPumpDesc">Hidroliza ATP para expulsar 3 iones Na⁺ e introducir 2 iones K⁺ contra gradiente, generando una corriente neta hiperpolarizante (-1 carga/ciclo).</p>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: var(--accent-blue);"></span>
+            <div>
+              <strong data-i18n="legLeakTitle">Canales de Fuga (Leak Na⁺/K⁺)</strong>
+              <p data-i18n="legLeakDesc">Poros constitutivos abiertos que estabilizan el potencial de reposo neuronal (-70 mV) y cardiomiocítico (-85 mV).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title"><span>📚</span><span data-i18n="refTitle">Fuentes Científicas Verificadas y DOI</span></h3>
+        <ul class="ref-list">
+          <li>
+            <strong>Hodgkin, A. L., &amp; Huxley, A. F. (1952).</strong>
+            <span data-i18n="ref1">A quantitative description of membrane current and its application to conduction and excitation in nerve. <em>The Journal of Physiology</em>, 117(4), 500–544.</span><br />
+            <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener noreferrer">DOI: 10.1113/jphysiol.1952.sp004764</a>
+          </li>
+          <li>
+            <strong>Skou, J. C. (1957).</strong>
+            <span data-i18n="ref2">The influence of some cations on an adenosine triphosphatase from peripheral nerves. <em>Biochimica et Biophysica Acta</em>, 23(2), 394–401.</span><br />
+            <a href="https://doi.org/10.1016/0006-3002(57)90151-8" target="_blank" rel="noopener noreferrer">DOI: 10.1016/0006-3002(57)90151-8</a>
+          </li>
+          <li>
+            <strong>Neher, E., &amp; Sakmann, B. (1976).</strong>
+            <span data-i18n="ref3">Single-channel currents recorded from membrane of denervated frog muscle fibres. <em>Nature</em>, 260(5554), 799–802.</span><br />
+            <a href="https://doi.org/10.1038/260799a0" target="_blank" rel="noopener noreferrer">DOI: 10.1038/260799a0</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="motto">«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</div>
+      <div class="footer-links">
+        <span>Pedro Sordo Martínez</span>
+        <span>•</span>
+        <span>SPDX-License-Identifier: AGPL-3.0-or-later</span>
+        <span>•</span>
+        <a href="https://github.com/amurlaniakea/Membrane-Transport-Lab" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">
+          Código Fuente en GitHub
+        </a>
+        <span>•</span>
+        <a href="https://dev.to/magopredator" target="_blank" rel="noopener noreferrer" aria-label="Blog MagoPredator SPAIN">
+          <span class="sig-mago">MagoPredator</span> <span class="sig-spain">SPAIN</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    "use strict";
+
+    /* ==========================================================================
+       1. TRILINGUAL DICTIONARY (ES / FR / EN)
+       ========================================================================== */
+    const I18N = {
+      es: {
+        appTitle: "Membrane-Transport-Lab",
+        appSubtitle: "Potencial de Acción, Canales Iónicos Voltaje-Dependientes y Bomba Na⁺/K⁺-ATPasa",
+        themeBtnLight: "Modo Claro",
+        themeBtnDark: "Modo Oscuro",
+        vmLabel: "Potencial de Membrana (Vm)",
+        vmSub: "Reposo: -70 mV | Umbral: -55 mV",
+        phaseLabel: "Fase Fisiológica",
+        phaseRest: "Potencial de Reposo",
+        phaseSub: "Despolarización Subumbral",
+        phaseDepol: "Despolarización (Espiga Na⁺)",
+        phaseRepol: "Repolarización (Salida K⁺)",
+        phaseHyper: "Hiperpolarización (Período Refractario)",
+        inaLabel: "Corriente Sodio (I_Na)",
+        inaSub: "Entrada despolarizante (m³·h)",
+        ikLabel: "Corriente Potasio (I_K)",
+        ikSub: "Salida repolarizante (n⁴)",
+        pumpLabel: "Bomba Na⁺/K⁺-ATPasa",
+        pumpCyclesPrefix: "Ciclos ATP: ",
+        membraneTitle: "Sección Transmembrana (Bicapa Lipídica y Proteínas)",
+        clickHint: "Haz clic en la membrana para estimular",
+        stimIntensity: "Intensidad de Estímulo (I_ext)",
+        btnStim: "Aplicar Estímulo",
+        btnSub: "Estímulo Subumbral",
+        pharmaLabel: "Farmacología y Control",
+        btnTTX: "Bloqueo TTX (Na⁺)",
+        btnTEA: "Bloqueo TEA (K⁺)",
+        btnPause: "Pausar",
+        btnResume: "Reanudar",
+        btnReset: "Reiniciar",
+        speedPrefix: "Velocidad: ",
+        scopeTitle: "Osciloscopio Electrofisiológico Vm(t)",
+        showCurrents: "Mostrar I_Na / I_K",
+        gatesTitle: "Cinética de Compuertas Hodgkin-Huxley (Probabilidad 0 → 1)",
+        eduHead: "Guía Didáctica en Tiempo Real",
+        eduRest: "En reposo (-70 mV), la bomba Na⁺/K⁺-ATPasa mantiene alto Na⁺ extracelular (145 mM) y alto K⁺ intracelular (155 mM). Los canales de fuga de K⁺ dominan la permeabilidad basal. Haz clic en la membrana o pulsa «Aplicar Estímulo» para superar el umbral (-55 mV).",
+        eduSub: "Estímulo subumbral: Vm se acerca a -55 mV sin abrir masivamente los canales de Na⁺. Se cumple la ley del «todo o nada».",
+        eduDepol: "¡Umbral superado! Las compuertas m de los canales Nav se abren en < 0.5 ms: entra Na⁺ masivamente e invierte la polaridad hasta +35 mV.",
+        eduRepol: "Las compuertas h inactivan los canales de Na⁺ (bola y cadena) mientras se abren los canales tardíos de K⁺ (n⁴): sale K⁺ y restaura la negatividad interna.",
+        eduHyper: "Hiperpolarización posterior (-80 mV): los canales Kv tardan en cerrarse. Mientras h se recupera, la membrana atraviesa su período refractario.",
+        legendTitle: "Componentes Moleculares de la Simulación",
+        legNaTitle: "Canal de Na⁺ Voltaje-Dependiente (Nav)",
+        legNaDesc: "Activación ultrarrápida (m³) al alcanzar -55 mV e inactivación por «bola y cadena» (h) cerca de +35 mV, generando el período refractario absoluto.",
+        legKTitle: "Canal de K⁺ Rectificador Tardío (Kv)",
+        legKDesc: "Apertura lenta (n⁴) que permite la salida de K⁺ a favor de su gradiente electroquímico, repolarizando la membrana e induciendo hiperpolarización transitoria.",
+        legPumpTitle: "Bomba Na⁺/K⁺-ATPasa (Transporte Activo)",
+        legPumpDesc: "Hidroliza ATP para expulsar 3 iones Na⁺ e introducir 2 iones K⁺ contra gradiente, generando una corriente neta hiperpolarizante (-1 carga/ciclo).",
+        legLeakTitle: "Canales de Fuga (Leak Na⁺/K⁺)",
+        legLeakDesc: "Poros constitutivos abiertos que estabilizan el potencial de reposo neuronal (-70 mV) y cardiomiocítico (-85 mV).",
+        refTitle: "Fuentes Científicas Verificadas y DOI",
+        ref1: "Descripción cuantitativa de la corriente de membrana y su aplicación a la conducción y excitación nerviosa. The Journal of Physiology, 117(4), 500–544.",
+        ref2: "Influencia de ciertos cationes sobre una adenosina trifosfatasa de nervios periféricos. Biochimica et Biophysica Acta, 23(2), 394–401.",
+        ref3: "Registro de corrientes de canal único en fibras musculares denervadas de rana. Nature, 260(5554), 799–802.",
+        footerRepo: "Código Fuente en GitHub",
+        canvasExtra: "ESPACIO EXTRACELULAR  •  [Na⁺] = 145 mM  |  [K⁺] = 4 mM  (Carga +)",
+        canvasIntra: "CITOPLASMA INTRACELULAR  •  [Na⁺] = 12 mM  |  [K⁺] = 155 mM  (Carga −)",
+        canvasPumpLbl: "Bomba Na⁺/K⁺",
+        canvasNavLbl: "Canal Nav (m³h)",
+        canvasKvLbl: "Canal Kv (n⁴)",
+        canvasLeakLbl: "Fuga K⁺/Na⁺",
+        toastStim: "⚡ Estímulo aplicado: ",
+        toastTTXOn: "🧪 Tetrodotoxina (TTX): Canales Nav bloqueados",
+        toastTTXOff: "🧪 TTX retirada: Canales Nav activos",
+        toastTEAOn: "🧪 Tetraetilamonio (TEA): Canales Kv bloqueados",
+        toastTEAOff: "🧪 TEA retirado: Canales Kv activos"
+      },
+      fr: {
+        appTitle: "Membrane-Transport-Lab",
+        appSubtitle: "Potentiel d'Action, Canaux Ioniques Voltage-Dépendants et Pompe Na⁺/K⁺-ATPase",
+        themeBtnLight: "Mode Clair",
+        themeBtnDark: "Mode Sombre",
+        vmLabel: "Potentiel de Membrane (Vm)",
+        vmSub: "Repos : -70 mV | Seuil : -55 mV",
+        phaseLabel: "Phase Physiologique",
+        phaseRest: "Potentiel de Repos",
+        phaseSub: "Dépolarisation Infraliminaire",
+        phaseDepol: "Dépolarisation (Pointe Na⁺)",
+        phaseRepol: "Repolarisation (Sortie K⁺)",
+        phaseHyper: "Hyperpolarisation (Période Réfractaire)",
+        inaLabel: "Courant Sodium (I_Na)",
+        inaSub: "Entrée dépolarisante (m³·h)",
+        ikLabel: "Courant Potassium (I_K)",
+        ikSub: "Sortie repolarisante (n⁴)",
+        pumpLabel: "Pompe Na⁺/K⁺-ATPase",
+        pumpCyclesPrefix: "Cycles ATP : ",
+        membraneTitle: "Coupe Transmembranaire (Bicouche Lipidique et Protéines)",
+        clickHint: "Cliquez sur la membrane pour stimuler",
+        stimIntensity: "Intensité du Stimulus (I_ext)",
+        btnStim: "Appliquer Stimulus",
+        btnSub: "Stimulus Infraliminaire",
+        pharmaLabel: "Pharmacologie et Contrôle",
+        btnTTX: "Blocage TTX (Na⁺)",
+        btnTEA: "Blocage TEA (K⁺)",
+        btnPause: "Pause",
+        btnResume: "Reprendre",
+        btnReset: "Réinitialiser",
+        speedPrefix: "Vitesse : ",
+        scopeTitle: "Oscilloscope Électrophysiologique Vm(t)",
+        showCurrents: "Afficher I_Na / I_K",
+        gatesTitle: "Cinétique des Portes Hodgkin-Huxley (Probabilité 0 → 1)",
+        eduHead: "Guide Pédagogique en Temps Réel",
+        eduRest: "Au repos (-70 mV), la pompe Na⁺/K⁺-ATPase maintient un Na⁺ extracellulaire élevé (145 mM) et un K⁺ intracellulaire élevé (155 mM). Cliquez sur la membrane ou sur « Appliquer Stimulus » pour franchir le seuil (-55 mV).",
+        eduSub: "Stimulus infraliminaire : Vm s'approche de -55 mV sans ouverture massive des canaux Na⁺ (loi du « tout ou rien »).",
+        eduDepol: "Seuil franchi ! Les portes m des canaux Nav s'ouvrent en < 0,5 ms : entrée massive de Na⁺ et inversion jusqu'à +35 mV.",
+        eduRepol: "Les portes h inactivent les canaux Na⁺ tandis que les canaux Kv tardifs (n⁴) s'ouvrent : sortie de K⁺ et repolarisation.",
+        eduHyper: "Hyperpolarisation transitoire (-80 mV) : fermeture lente des canaux Kv et récupération de la porte h (période réfractaire).",
+        legendTitle: "Composants Moléculaires de la Simulation",
+        legNaTitle: "Canal Na⁺ Voltage-Dépendant (Nav)",
+        legNaDesc: "Activation ultrarapide (m³) dès -55 mV et inactivation (« boule et chaîne », h) vers +35 mV, créant la période réfractaire absolue.",
+        legKTitle: "Canal K⁺ Rectificateur Retardé (Kv)",
+        legKDesc: "Ouverture lente (n⁴) permettant la sortie de K⁺ selon son gradient électrochimique pour repolariser la cellule.",
+        legPumpTitle: "Pompe Na⁺/K⁺-ATPase (Transport Actif)",
+        legPumpDesc: "Hydrolyse l'ATP pour expulser 3 ions Na⁺ et importer 2 ions K⁺ contre gradient (-1 charge nette par cycle).",
+        legLeakTitle: "Canaux de Fuite (Leak Na⁺/K⁺)",
+        legLeakDesc: "Pores constitutifs ouverts stabilisant le potentiel de repos neuronal (-70 mV) et cardiaque (-85 mV).",
+        refTitle: "Sources Scientifiques Vérifiées et DOI",
+        ref1: "Description quantitative du courant membranaire et application à la conduction nerveuse. The Journal of Physiology, 117(4), 500–544.",
+        ref2: "Influence de certains cations sur une adénosine triphosphatase des nerfs périphériques. Biochimica et Biophysica Acta, 23(2), 394–401.",
+        ref3: "Enregistrement des courants de canal unique sur fibres musculaires dénervées de grenouille. Nature, 260(5554), 799–802.",
+        footerRepo: "Code Source sur GitHub",
+        canvasExtra: "ESPACE EXTRACELLULAIRE  •  [Na⁺] = 145 mM  |  [K⁺] = 4 mM  (Charge +)",
+        canvasIntra: "CYTOPLASME INTRACELLULAIRE  •  [Na⁺] = 12 mM  |  [K⁺] = 155 mM  (Charge −)",
+        canvasPumpLbl: "Pompe Na⁺/K⁺",
+        canvasNavLbl: "Canal Nav (m³h)",
+        canvasKvLbl: "Canal Kv (n⁴)",
+        canvasLeakLbl: "Fuite K⁺/Na⁺",
+        toastStim: "⚡ Stimulus appliqué : ",
+        toastTTXOn: "🧪 Tétrodotoxine (TTX) : Canaux Nav bloqués",
+        toastTTXOff: "🧪 TTX retirée : Canaux Nav actifs",
+        toastTEAOn: "🧪 Tétraéthylammonium (TEA) : Canaux Kv bloqués",
+        toastTEAOff: "🧪 TEA retiré : Canaux Kv actifs"
+      },
+      en: {
+        appTitle: "Membrane-Transport-Lab",
+        appSubtitle: "Action Potential, Voltage-Gated Ion Channels & Na⁺/K⁺-ATPase Pump",
+        themeBtnLight: "Light Mode",
+        themeBtnDark: "Dark Mode",
+        vmLabel: "Membrane Potential (Vm)",
+        vmSub: "Resting: -70 mV | Threshold: -55 mV",
+        phaseLabel: "Physiological Phase",
+        phaseRest: "Resting Potential",
+        phaseSub: "Subthreshold Depolarization",
+        phaseDepol: "Depolarization (Na⁺ Spike)",
+        phaseRepol: "Repolarization (K⁺ Efflux)",
+        phaseHyper: "Hyperpolarization (Refractory Period)",
+        inaLabel: "Sodium Current (I_Na)",
+        inaSub: "Depolarizing influx (m³·h)",
+        ikLabel: "Potassium Current (I_K)",
+        ikSub: "Repolarizing efflux (n⁴)",
+        pumpLabel: "Na⁺/K⁺-ATPase Pump",
+        pumpCyclesPrefix: "ATP Cycles: ",
+        membraneTitle: "Transmembrane Cross-Section (Lipid Bilayer & Proteins)",
+        clickHint: "Click anywhere on the membrane to stimulate",
+        stimIntensity: "Stimulus Intensity (I_ext)",
+        btnStim: "Apply Stimulus",
+        btnSub: "Subthreshold Pulse",
+        pharmaLabel: "Pharmacology & Controls",
+        btnTTX: "TTX Block (Na⁺)",
+        btnTEA: "TEA Block (K⁺)",
+        btnPause: "Pause",
+        btnResume: "Resume",
+        btnReset: "Reset",
+        speedPrefix: "Speed: ",
+        scopeTitle: "Electrophysiological Oscilloscope Vm(t)",
+        showCurrents: "Show I_Na / I_K",
+        gatesTitle: "Hodgkin-Huxley Gate Kinetics (Open Probability 0 → 1)",
+        eduHead: "Real-Time Didactic Guide",
+        eduRest: "At rest (-70 mV), the Na⁺/K⁺-ATPase pump maintains high extracellular Na⁺ (145 mM) and high intracellular K⁺ (155 mM). Click on the membrane or press 'Apply Stimulus' to cross threshold (-55 mV).",
+        eduSub: "Subthreshold depolarization: Vm approaches -55 mV without triggering regenerative Na⁺ channel opening ('all-or-none' law).",
+        eduDepol: "Threshold crossed! Nav activation gates (m) open in < 0.5 ms: rapid Na⁺ influx reverses membrane polarity up to +35 mV.",
+        eduRepol: "Inactivation gates (h) plug Nav channels while delayed rectifier Kv channels (n⁴) open: K⁺ efflux restores negative Vm.",
+        eduHyper: "After-hyperpolarization (-80 mV): Kv channels close slowly while h-gates recover, defining the refractory period.",
+        legendTitle: "Molecular Components in the Simulation",
+        legNaTitle: "Voltage-Gated Na⁺ Channel (Nav)",
+        legNaDesc: "Ultra-fast activation (m³) at -55 mV and ball-and-chain inactivation (h) near +35 mV, enforcing the absolute refractory period.",
+        legKTitle: "Delayed Rectifier K⁺ Channel (Kv)",
+        legKDesc: "Slower activation (n⁴) driving K⁺ efflux down its electrochemical gradient to repolarize the membrane.",
+        legPumpTitle: "Na⁺/K⁺-ATPase Pump (Active Transport)",
+        legPumpDesc: "Hydrolyzes ATP to export 3 Na⁺ ions and import 2 K⁺ ions against concentration gradients (-1 net charge/cycle).",
+        legLeakTitle: "Leak Channels (K⁺/Na⁺)",
+        legLeakDesc: "Constitutively open pores stabilizing neuronal (-70 mV) and cardiomyocyte (-85 mV) resting potential.",
+        refTitle: "Verified Scientific References & DOI",
+        ref1: "A quantitative description of membrane current and its application to conduction and excitation in nerve. The Journal of Physiology, 117(4), 500–544.",
+        ref2: "The influence of some cations on an adenosine triphosphatase from peripheral nerves. Biochimica et Biophysica Acta, 23(2), 394–401.",
+        ref3: "Single-channel currents recorded from membrane of denervated frog muscle fibres. Nature, 260(5554), 799–802.",
+        footerRepo: "Source Code on GitHub",
+        canvasExtra: "EXTRACELLULAR SPACE  •  [Na⁺] = 145 mM  |  [K⁺] = 4 mM  (+ Charge)",
+        canvasIntra: "INTRACELLULAR CYTOPLASM  •  [Na⁺] = 12 mM  |  [K⁺] = 155 mM  (− Charge)",
+        canvasPumpLbl: "Na⁺/K⁺ Pump",
+        canvasNavLbl: "Nav Channel (m³h)",
+        canvasKvLbl: "Kv Channel (n⁴)",
+        canvasLeakLbl: "Leak K⁺/Na⁺",
+        toastStim: "⚡ Stimulus applied: ",
+        toastTTXOn: "🧪 Tetrodotoxin (TTX): Nav channels blocked",
+        toastTTXOff: "🧪 TTX washed out: Nav channels active",
+        toastTEAOn: "🧪 Tetraethylammonium (TEA): Kv channels blocked",
+        toastTEAOff: "🧪 TEA washed out: Kv channels active"
+      }
+    };
+
+    /* ==========================================================================
+       2. HODGKIN-HUXLEY BIOPHYSICAL MODEL (1952) + ELECTROGENIC PUMP
+       ========================================================================== */
+    class HodgkinHuxleyEngine {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        // Shifted to physiological mammalian/giant axon resting scale (-70 mV)
+        this.V_rest = -70.0;
+        this.Vm = -70.0;
+        this.Cm = 1.0;        // uF/cm^2
+        this.gNa_max = 120.0; // mS/cm^2
+        this.gK_max = 36.0;   // mS/cm^2
+        this.gL = 0.3;        // mS/cm^2
+        this.ENa = 66.0;      // mV (Nernst: 145 mM out / 12 mM in)
+        this.EK = -97.0;      // mV (Nernst: 4 mM out / 155 mM in)
+        this.EL = -54.4;      // mV leak reversal
+
+        // Initial steady-state gating variables at Vm = -70 mV
+        const v = this.Vm - this.V_rest;
+        this.m = this.alphaM(v) / (this.alphaM(v) + this.betaM(v));
+        this.h = this.alphaH(v) / (this.alphaH(v) + this.betaH(v));
+        this.n = this.alphaN(v) / (this.alphaN(v) + this.betaN(v));
+
+        this.INa = 0;
+        this.IK = 0;
+        this.IL = 0;
+        this.IPump = -1.2; // Electrogenic outward hyperpolarizing contribution
+        this.IStim = 0;
+        this.stimRemainingMs = 0;
+
+        this.ttxBlocked = false;
+        this.teaBlocked = false;
+
+        this.timeMs = 0;
+        this.pumpPhase = 0;
+        this.pumpCycles = 0;
+        this.history = [];
+        for (let i = 0; i < 320; i++) {
+          this.history.push({ Vm: this.Vm, INa: 0, IK: 0 });
+        }
+      }
+
+      // Hodgkin-Huxley rate constants (relative depolarization v = Vm - V_rest)
+      alphaM(v) {
+        const d = 25.0 - v;
+        if (Math.abs(d) < 1e-5) return 1.0;
+        return (0.1 * d) / (Math.exp(d / 10.0) - 1.0);
+      }
+
+      betaM(v) {
+        return 4.0 * Math.exp(-v / 18.0);
+      }
+
+      alphaH(v) {
+        return 0.07 * Math.exp(-v / 20.0);
+      }
+
+      betaH(v) {
+        return 1.0 / (Math.exp((30.0 - v) / 10.0) + 1.0);
+      }
+
+      alphaN(v) {
+        const d = 10.0 - v;
+        if (Math.abs(d) < 1e-5) return 0.1;
+        return (0.01 * d) / (Math.exp(d / 10.0) - 1.0);
+      }
+
+      betaN(v) {
+        return 0.125 * Math.exp(-v / 80.0);
+      }
+
+      stimulate(currentUaCm2, durationMs = 1.4) {
+        this.IStim = currentUaCm2;
+        this.stimRemainingMs = durationMs;
+      }
+
+      step(dtMs) {
+        // Sub-step integration for numerical stability (dt = 0.01 ms)
+        const subSteps = 10;
+        const hStep = dtMs / subSteps;
+
+        for (let s = 0; s < subSteps; s++) {
+          const v = this.Vm - this.V_rest;
+
+          const am = this.alphaM(v);
+          const bm = this.betaM(v);
+          const ah = this.alphaH(v);
+          const bh = this.betaH(v);
+          const an = this.alphaN(v);
+          const bn = this.betaN(v);
+
+          this.m += hStep * (am * (1.0 - this.m) - bm * this.m);
+          this.h += hStep * (ah * (1.0 - this.h) - bh * this.h);
+          this.n += hStep * (an * (1.0 - this.n) - bn * this.n);
+
+          const gNa = this.ttxBlocked ? 0 : this.gNa_max * Math.pow(this.m, 3) * this.h;
+          const gK = this.teaBlocked ? 0 : this.gK_max * Math.pow(this.n, 4);
+
+          this.INa = gNa * (this.Vm - this.ENa);
+          this.IK = gK * (this.Vm - this.EK);
+          this.IL = this.gL * (this.Vm - this.EL);
+
+          const activeStim = this.stimRemainingMs > 0 ? this.IStim : 0;
+          if (this.stimRemainingMs > 0) {
+            this.stimRemainingMs = Math.max(0, this.stimRemainingMs - hStep);
+          }
+
+          // Membrane potential ODE: Cm * dV/dt = I_stim - (I_Na + I_K + I_L + I_pump)
+          const dVdt = (activeStim - (this.INa + this.IK + this.IL + this.IPump)) / this.Cm;
+          this.Vm += hStep * dVdt;
+          this.timeMs += hStep;
+
+          // Pump turnover accelerates subtly when intracellular Na+ rises
+          const naLoadFactor = 1.0 + Math.max(0, -this.INa) * 0.015;
+          this.pumpPhase += hStep * 0.45 * naLoadFactor;
+          if (this.pumpPhase >= 1.0) {
+            this.pumpPhase -= 1.0;
+            this.pumpCycles += 1;
+          }
+        }
+
+        this.history.push({ Vm: this.Vm, INa: this.INa, IK: this.IK });
+        if (this.history.length > 320) {
+          this.history.shift();
+        }
+      }
+
+      getPhaseKey() {
+        if (this.Vm > -55 && this.INa < -15) return "depol";
+        if (this.Vm > -67 && this.IK > 8) return "repol";
+        if (this.Vm < -72.2) return "hyper";
+        if (this.Vm > -68.5 && this.Vm <= -55) return "sub";
+        return "rest";
+      }
+    }
+
+    /* ==========================================================================
+       3. VISUAL PARTICLE & TRANSMEMBRANE RENDERER
+       ========================================================================== */
+    class MembraneVisualizer {
+      constructor(membraneCanvas, scopeCanvas, engine) {
+        this.mCanvas = membraneCanvas;
+        this.sCanvas = scopeCanvas;
+        this.mCtx = membraneCanvas.getContext("2d");
+        this.sCtx = scopeCanvas.getContext("2d");
+        this.engine = engine;
+        this.showCurrents = true;
+        this.pulseRipples = [];
+
+        this.ions = [];
+        this.initIons();
+      }
+
+      initIons() {
+        this.ions = [];
+        // Extracellular Na+ (high concentration top)
+        for (let i = 0; i < 36; i++) {
+          this.ions.push({
+            type: "Na",
+            x: Math.random(),
+            y: 0.06 + Math.random() * 0.27,
+            vx: (Math.random() - 0.5) * 0.002,
+            vy: (Math.random() - 0.5) * 0.002,
+            transiting: false
+          });
+        }
+        // Intracellular K+ (high concentration bottom)
+        for (let i = 0; i < 36; i++) {
+          this.ions.push({
+            type: "K",
+            x: Math.random(),
+            y: 0.67 + Math.random() * 0.27,
+            vx: (Math.random() - 0.5) * 0.002,
+            vy: (Math.random() - 0.5) * 0.002,
+            transiting: false
+          });
+        }
+        // Few basal opposite ions
+        for (let i = 0; i < 6; i++) {
+          this.ions.push({
+            type: "Na",
+            x: Math.random(),
+            y: 0.68 + Math.random() * 0.24,
+            vx: (Math.random() - 0.5) * 0.002,
+            vy: (Math.random() - 0.5) * 0.002,
+            transiting: false
+          });
+          this.ions.push({
+            type: "K",
+            x: Math.random(),
+            y: 0.08 + Math.random() * 0.24,
+            vx: (Math.random() - 0.5) * 0.002,
+            vy: (Math.random() - 0.5) * 0.002,
+            transiting: false
+          });
+        }
+      }
+
+      addRipple(normX, normY) {
+        this.pulseRipples.push({ x: normX, y: normY, r: 0.01, alpha: 0.95 });
+      }
+
+      resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [this.mCanvas, this.sCanvas].forEach((c) => {
+          const rect = c.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            c.width = Math.round(rect.width * dpr);
+            c.height = Math.round(rect.height * dpr);
+          }
+        });
+      }
+
+      updateIons(paused) {
+        if (paused) return;
+
+        const navOpenProb = this.engine.ttxBlocked
+          ? 0
+          : Math.min(1, Math.pow(this.engine.m, 3) * this.engine.h * 3.2);
+        const kvOpenProb = this.engine.teaBlocked
+          ? 0
+          : Math.min(1, Math.pow(this.engine.n, 4) * 2.8);
+
+        // Channel X normalized positions: Pump=0.18, Nav=0.43, Kv=0.68, Leak=0.88
+        for (const ion of this.ions) {
+          if (ion.transiting) {
+            ion.y += ion.vy;
+            if (ion.type === "Na" && ion.vy > 0 && ion.y > 0.72) {
+              ion.transiting = false;
+              ion.vy = (Math.random() - 0.5) * 0.002;
+            } else if (ion.type === "Na" && ion.vy < 0 && ion.y < 0.28) {
+              ion.transiting = false;
+              ion.vy = (Math.random() - 0.5) * 0.002;
+            } else if (ion.type === "K" && ion.vy < 0 && ion.y < 0.28) {
+              ion.transiting = false;
+              ion.vy = (Math.random() - 0.5) * 0.002;
+            } else if (ion.type === "K" && ion.vy > 0 && ion.y > 0.72) {
+              ion.transiting = false;
+              ion.vy = (Math.random() - 0.5) * 0.002;
+            }
+            continue;
+          }
+
+          ion.x += ion.vx;
+          ion.y += ion.vy;
+
+          if (ion.x < 0.03 || ion.x > 0.97) ion.vx *= -1;
+
+          // Keep in extracellular (0.06..0.33) or intracellular (0.67..0.94)
+          if (ion.y < 0.35) {
+            if (ion.y < 0.06 || ion.y > 0.33) ion.vy *= -1;
+          } else {
+            if (ion.y < 0.67 || ion.y > 0.94) ion.vy *= -1;
+          }
+
+          // Na+ influx through open Nav channel (x ~ 0.43)
+          if (ion.type === "Na" && ion.y < 0.35 && navOpenProb > 0.15) {
+            if (Math.abs(ion.x - 0.43) < 0.06 && Math.random() < navOpenProb * 0.25) {
+              ion.x = 0.43 + (Math.random() - 0.5) * 0.015;
+              ion.transiting = true;
+              ion.vy = 0.022;
+            }
+          }
+
+          // K+ efflux through open Kv channel (x ~ 0.68)
+          if (ion.type === "K" && ion.y > 0.65 && kvOpenProb > 0.12) {
+            if (Math.abs(ion.x - 0.68) < 0.06 && Math.random() < kvOpenProb * 0.22) {
+              ion.x = 0.68 + (Math.random() - 0.5) * 0.015;
+              ion.transiting = true;
+              ion.vy = -0.02;
+            }
+          }
+
+          // Active transport via Na+/K+-ATPase pump (x ~ 0.18)
+          if (ion.type === "Na" && ion.y > 0.65 && Math.abs(ion.x - 0.18) < 0.05 && Math.random() < 0.03) {
+            ion.x = 0.18;
+            ion.transiting = true;
+            ion.vy = -0.014;
+          }
+          if (ion.type === "K" && ion.y < 0.35 && Math.abs(ion.x - 0.18) < 0.05 && Math.random() < 0.025) {
+            ion.x = 0.18;
+            ion.transiting = true;
+            ion.vy = 0.014;
+          }
+
+          // Basal K+ leak channel (x ~ 0.88)
+          if (ion.type === "K" && ion.y > 0.65 && Math.abs(ion.x - 0.88) < 0.04 && Math.random() < 0.012) {
+            ion.x = 0.88;
+            ion.transiting = true;
+            ion.vy = -0.012;
+          }
+        }
+
+        // Update click ripples
+        for (let i = this.pulseRipples.length - 1; i >= 0; i--) {
+          this.pulseRipples[i].r += 0.014;
+          this.pulseRipples[i].alpha -= 0.035;
+          if (this.pulseRipples[i].alpha <= 0) {
+            this.pulseRipples.splice(i, 1);
+          }
+        }
+      }
+
+      drawMembrane(lang) {
+        const ctx = this.mCtx;
+        const w = this.mCanvas.width;
+        const h = this.mCanvas.height;
+        const t = I18N[lang];
+        if (!w || !h) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Background gradient reflecting membrane polarity
+        const depolRatio = Math.max(0, Math.min(1, (this.engine.Vm + 70) / 105));
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, depolRatio > 0.5 ? "#0b192c" : "#0a1628");
+        bgGrad.addColorStop(0.5, "#060a12");
+        bgGrad.addColorStop(1, depolRatio > 0.5 ? "#1f1629" : "#0b1322");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const memTop = h * 0.38;
+        const memBot = h * 0.62;
+        const memMid = h * 0.5;
+
+        // Compartment headers
+        ctx.font = `700 ${Math.max(11, Math.round(w * 0.015))}px system-ui, sans-serif`;
+        ctx.fillStyle = "rgba(148, 163, 184, 0.85)";
+        ctx.fillText(t.canvasExtra, 14, 22);
+        ctx.fillText(t.canvasIntra, 14, h - 12);
+
+        // Polarity +/- signs along membrane leaflets
+        const topSign = this.engine.Vm > 0 ? "−" : "+";
+        const botSign = this.engine.Vm > 0 ? "+" : "−";
+        ctx.font = `800 ${Math.max(12, Math.round(w * 0.017))}px monospace`;
+        for (let sx = 0.06; sx < 0.96; sx += 0.09) {
+          if (Math.abs(sx - 0.18) < 0.05 || Math.abs(sx - 0.43) < 0.05 || Math.abs(sx - 0.68) < 0.05 || Math.abs(sx - 0.88) < 0.04) continue;
+          ctx.fillStyle = topSign === "+" ? "rgba(245, 158, 11, 0.65)" : "rgba(56, 189, 248, 0.65)";
+          ctx.fillText(topSign, w * sx, memTop - 10);
+          ctx.fillStyle = botSign === "+" ? "rgba(245, 158, 11, 0.65)" : "rgba(56, 189, 248, 0.65)";
+          ctx.fillText(botSign, w * sx, memBot + 20);
+        }
+
+        // Phospholipid Bilayer
+        const headRadius = Math.max(5, w * 0.0085);
+        const stepX = headRadius * 2.25;
+        const proteinZones = [
+          { x: 0.18, halfW: 0.055 },
+          { x: 0.43, halfW: 0.052 },
+          { x: 0.68, halfW: 0.052 },
+          { x: 0.88, halfW: 0.036 }
+        ];
+
+        for (let x = headRadius * 1.5; x < w - headRadius; x += stepX) {
+          const normX = x / w;
+          const inProtein = proteinZones.some((p) => Math.abs(normX - p.x) < p.halfW);
+          if (inProtein) continue;
+
+          const wave = Math.sin(normX * 18 + this.engine.timeMs * 0.4) * 1.8;
+
+          // Hydrophobic tails
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.32)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(x - 2, memTop + headRadius);
+          ctx.lineTo(x - 2 + wave, memMid - 3);
+          ctx.moveTo(x + 2, memTop + headRadius);
+          ctx.lineTo(x + 2 - wave, memMid - 3);
+
+          ctx.moveTo(x - 2, memBot - headRadius);
+          ctx.lineTo(x - 2 - wave, memMid + 3);
+          ctx.moveTo(x + 2, memBot - headRadius);
+          ctx.lineTo(x + 2 + wave, memMid + 3);
+          ctx.stroke();
+
+          // Hydrophilic heads
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(x, memTop, headRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(x, memBot, headRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 1. Na+/K+-ATPase Pump (x = 0.18)
+        this.drawPump(ctx, w * 0.18, memTop, memBot, t.canvasPumpLbl);
+
+        // 2. Voltage-Gated Na+ Channel (x = 0.43)
+        this.drawNavChannel(ctx, w * 0.43, memTop, memBot, t.canvasNavLbl);
+
+        // 3. Voltage-Gated K+ Channel (x = 0.68)
+        this.drawKvChannel(ctx, w * 0.68, memTop, memBot, t.canvasKvLbl);
+
+        // 4. Leak Channel (x = 0.88)
+        this.drawLeakChannel(ctx, w * 0.88, memTop, memBot, t.canvasLeakLbl);
+
+        // Draw Ions
+        for (const ion of this.ions) {
+          const ix = ion.x * w;
+          const iy = ion.y * h;
+          const r = ion.type === "Na" ? 5.2 : 5.6;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(ix, iy, r, 0, Math.PI * 2);
+          if (ion.type === "Na") {
+            ctx.fillStyle = "#f59e0b";
+            ctx.shadowColor = "rgba(245, 158, 11, 0.7)";
+          } else {
+            ctx.fillStyle = "#10b981";
+            ctx.shadowColor = "rgba(16, 185, 129, 0.7)";
+          }
+          ctx.shadowBlur = 7;
+          ctx.fill();
+
+          ctx.fillStyle = "#040812";
+          ctx.font = "800 8px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(ion.type === "Na" ? "Na" : "K", ix, iy + 0.5);
+          ctx.restore();
+        }
+
+        // Draw Stimulus Ripples
+        for (const rip of this.pulseRipples) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(251, 191, 36, ${rip.alpha})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(rip.x * w, rip.y * h, rip.r * w, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      drawPump(ctx, cx, top, bot, label) {
+        const h = bot - top;
+        const phase = this.engine.pumpPhase;
+        const openTop = phase > 0.5;
+        const subunitW = 16;
+
+        ctx.save();
+        ctx.fillStyle = "#9333ea";
+        ctx.strokeStyle = "#d8b4fe";
+        ctx.lineWidth = 1.6;
+
+        // Left & Right alpha/beta subunits tilting with ATP cycle
+        const topGap = openTop ? 13 : 3;
+        const botGap = openTop ? 3 : 13;
+
+        ctx.beginPath();
+        ctx.roundRect(cx - topGap - subunitW, top - 10, subunitW, h + 20, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(cx + botGap, top - 10, subunitW, h + 20, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // ATP binding glow at intracellular side
+        if (phase > 0.35 && phase < 0.65) {
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(cx - 22, bot + 12, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = "800 9px monospace";
+          ctx.fillText("ATP", cx - 44, bot + 15);
+        }
+
+        ctx.fillStyle = "#e9d5ff";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label, cx, top - 18);
+        ctx.restore();
+      }
+
+      drawNavChannel(ctx, cx, top, bot, label) {
+        const h = bot - top;
+        const mOpen = this.engine.m;
+        const hOpen = this.engine.h;
+        const poreHalf = 3 + mOpen * 11;
+        const wallW = 14;
+
+        ctx.save();
+        ctx.fillStyle = this.engine.ttxBlocked ? "#64748b" : "#d97706";
+        ctx.strokeStyle = "#fde68a";
+        ctx.lineWidth = 1.5;
+
+        // Left & Right channel walls
+        ctx.beginPath();
+        ctx.roundRect(cx - poreHalf - wallW, top - 8, wallW, h + 16, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(cx + poreHalf, top - 8, wallW, h + 16, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Activation gate (m) flaps in middle
+        const flapLen = (1 - mOpen) * 10;
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - poreHalf, (top + bot) / 2);
+        ctx.lineTo(cx - poreHalf + flapLen, (top + bot) / 2);
+        ctx.moveTo(cx + poreHalf, (top + bot) / 2);
+        ctx.lineTo(cx + poreHalf - flapLen, (top + bot) / 2);
+        ctx.stroke();
+
+        // Inactivation ball-and-chain (h) at intracellular mouth
+        const ballX = cx + hOpen * 16;
+        const ballY = bot + 4 + hOpen * 10;
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx + poreHalf + 4, bot + 6);
+        ctx.quadraticCurveTo(cx + 12, bot + 18, ballX, ballY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fb7185";
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // TTX toxin plug if active
+        if (this.engine.ttxBlocked) {
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.arc(cx, top - 6, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.font = "800 8px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("TTX", cx, top - 3);
+        }
+
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label, cx, top - 18);
+        ctx.restore();
+      }
+
+      drawKvChannel(ctx, cx, top, bot, label) {
+        const h = bot - top;
+        const nOpen = Math.pow(this.engine.n, 2);
+        const poreHalf = 3 + nOpen * 11;
+        const wallW = 14;
+
+        ctx.save();
+        ctx.fillStyle = this.engine.teaBlocked ? "#64748b" : "#059669";
+        ctx.strokeStyle = "#a7f3d0";
+        ctx.lineWidth = 1.5;
+
+        ctx.beginPath();
+        ctx.roundRect(cx - poreHalf - wallW, top - 8, wallW, h + 16, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(cx + poreHalf, top - 8, wallW, h + 16, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // n-gate intracellular iris
+        const gateLen = (1 - nOpen) * 10;
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - poreHalf, bot - 6);
+        ctx.lineTo(cx - poreHalf + gateLen, bot - 6);
+        ctx.moveTo(cx + poreHalf, bot - 6);
+        ctx.lineTo(cx + poreHalf - gateLen, bot - 6);
+        ctx.stroke();
+
+        // TEA plug if active
+        if (this.engine.teaBlocked) {
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.arc(cx, bot + 6, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.font = "800 8px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("TEA", cx, bot + 9);
+        }
+
+        ctx.fillStyle = "#a7f3d0";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label, cx, top - 18);
+        ctx.restore();
+      }
+
+      drawLeakChannel(ctx, cx, top, bot, label) {
+        const h = bot - top;
+        ctx.save();
+        ctx.fillStyle = "#0284c7";
+        ctx.strokeStyle = "#bae6fd";
+        ctx.lineWidth = 1.4;
+
+        ctx.beginPath();
+        ctx.roundRect(cx - 14, top - 6, 9, h + 12, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(cx + 5, top - 6, 9, h + 12, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#bae6fd";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label, cx, top - 18);
+        ctx.restore();
+      }
+
+      drawScope() {
+        const ctx = this.sCtx;
+        const w = this.sCanvas.width;
+        const h = this.sCanvas.height;
+        if (!w || !h) return;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#050911";
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 46;
+        const padR = 14;
+        const padT = 16;
+        const padB = 22;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        // Voltage scale: +50 mV (top) to -100 mV (bottom)
+        const vMax = 55;
+        const vMin = -100;
+        const vToY = (v) => padT + ((vMax - v) / (vMax - vMin)) * plotH;
+
+        // Grid & Key Physiological Reference Lines
+        const refs = [
+          { v: 35, label: "+35 mV", color: "rgba(245, 158, 11, 0.25)", dash: [4, 4] },
+          { v: 0, label: "0 mV", color: "rgba(148, 163, 184, 0.25)", dash: [] },
+          { v: -55, label: "-55 mV", color: "rgba(239, 68, 68, 0.45)", dash: [5, 4] },
+          { v: -70, label: "-70 mV", color: "rgba(56, 189, 248, 0.35)", dash: [3, 3] },
+          { v: -90, label: "-90 mV", color: "rgba(168, 85, 247, 0.22)", dash: [4, 4] }
+        ];
+
+        ctx.font = "600 10px monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        for (const r of refs) {
+          const y = vToY(r.v);
+          ctx.save();
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 1;
+          ctx.setLineDash(r.dash);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(r.label, padL - 6, y);
+        }
+
+        const hist = this.engine.history;
+        const nPts = hist.length;
+        if (nPts < 2) return;
+
+        // Optional Ionic Currents Overlay (INa & IK)
+        if (this.showCurrents) {
+          const zeroY = vToY(-20);
+          // INa (inward negative, plotted downward)
+          ctx.save();
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let i = 0; i < nPts; i++) {
+            const x = padL + (i / (nPts - 1)) * plotW;
+            const y = zeroY - hist[i].INa * 0.14;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // IK (outward positive, plotted upward)
+          ctx.strokeStyle = "rgba(16, 185, 129, 0.65)";
+          ctx.beginPath();
+          for (let i = 0; i < nPts; i++) {
+            const x = padL + (i / (nPts - 1)) * plotW;
+            const y = zeroY - hist[i].IK * 0.14;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Main Vm(t) Trace
+        ctx.save();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i < nPts; i++) {
+          const x = padL + (i / (nPts - 1)) * plotW;
+          const y = vToY(hist[i].Vm);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Glowing leading dot
+        const lastX = padL + plotW;
+        const lastY = vToY(hist[nPts - 1].Vm);
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    /* ==========================================================================
+       4. APPLICATION CONTROLLER & UI BINDING
+       ========================================================================== */
+    const engine = new HodgkinHuxleyEngine();
+    const membraneCanvas = document.getElementById("membraneCanvas");
+    const scopeCanvas = document.getElementById("scopeCanvas");
+    const viz = new MembraneVisualizer(membraneCanvas, scopeCanvas, engine);
+
+    let currentLang = "es";
+    let paused = false;
+    const speeds = [0.25, 0.5, 1.0, 1.5];
+    let speedIdx = 2;
+
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2300);
+    }
+
+    function applyTranslations() {
+      const dict = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.querySelector('[data-i18n="themeBtn"]').textContent = isDark
+        ? dict.themeBtnLight
+        : dict.themeBtnDark;
+
+      document.getElementById("btnPause").textContent = paused ? dict.btnResume : dict.btnPause;
+      document.getElementById("btnSpeed").textContent = `${dict.speedPrefix}${speeds[speedIdx].toFixed(2)}x`;
+    }
+
+    // Language selector
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-lang]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentLang = btn.getAttribute("data-lang");
+        applyTranslations();
+      });
+    });
+
+    // Theme toggle
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("themeIcon").textContent = next === "dark" ? "☀️" : "🌙";
+      applyTranslations();
+    });
+
+    // Stimulus controls
+    const stimSlider = document.getElementById("stimSlider");
+    const stimVal = document.getElementById("stimVal");
+    stimSlider.addEventListener("input", () => {
+      stimVal.textContent = `${stimSlider.value} µA/cm²`;
+    });
+
+    function triggerStimulus(intensity, normX = 0.5, normY = 0.5) {
+      engine.stimulate(intensity, 1.4);
+      viz.addRipple(normX, normY);
+      showToast(`${I18N[currentLang].toastStim}${intensity} µA/cm²`);
+    }
+
+    document.getElementById("btnStimulate").addEventListener("click", () => {
+      triggerStimulus(Number(stimSlider.value), 0.43, 0.5);
+    });
+
+    document.getElementById("btnSubthreshold").addEventListener("click", () => {
+      triggerStimulus(8, 0.43, 0.5);
+    });
+
+    membraneCanvas.addEventListener("click", (e) => {
+      const rect = membraneCanvas.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+      triggerStimulus(Number(stimSlider.value), nx, ny);
+    });
+
+    // Pharmacological blockers (TTX & TEA)
+    const btnTTX = document.getElementById("btnTTX");
+    btnTTX.addEventListener("click", () => {
+      engine.ttxBlocked = !engine.ttxBlocked;
+      btnTTX.classList.toggle("blocked", engine.ttxBlocked);
+      showToast(engine.ttxBlocked ? I18N[currentLang].toastTTXOn : I18N[currentLang].toastTTXOff);
+    });
+
+    const btnTEA = document.getElementById("btnTEA");
+    btnTEA.addEventListener("click", () => {
+      engine.teaBlocked = !engine.teaBlocked;
+      btnTEA.classList.toggle("blocked", engine.teaBlocked);
+      showToast(engine.teaBlocked ? I18N[currentLang].toastTEAOn : I18N[currentLang].toastTEAOff);
+    });
+
+    // Playback controls
+    document.getElementById("btnSpeed").addEventListener("click", () => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      const spd = speeds[speedIdx];
+      document.getElementById("speedVal").textContent = `${spd.toFixed(2)}x`;
+      document.getElementById("btnSpeed").textContent = `${I18N[currentLang].speedPrefix}${spd.toFixed(2)}x`;
+    });
+
+    document.getElementById("btnPause").addEventListener("click", () => {
+      paused = !paused;
+      applyTranslations();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      engine.reset();
+      btnTTX.classList.remove("blocked");
+      btnTEA.classList.remove("blocked");
+      viz.initIons();
+    });
+
+    const toggleCurrentsBtn = document.getElementById("toggleCurrents");
+    toggleCurrentsBtn.addEventListener("click", () => {
+      viz.showCurrents = !viz.showCurrents;
+      toggleCurrentsBtn.classList.toggle("active", viz.showCurrents);
+    });
+
+    function updateTelemetryUI() {
+      const dict = I18N[currentLang];
+      document.getElementById("vmDisplay").textContent = `${engine.Vm.toFixed(1)} mV`;
+      document.getElementById("inaDisplay").textContent = `${engine.INa.toFixed(2)} µA/cm²`;
+      document.getElementById("ikDisplay").textContent = `${engine.IK.toFixed(2)} µA/cm²`;
+      document.getElementById("pumpCycles").textContent = `${dict.pumpCyclesPrefix}${engine.pumpCycles}`;
+
+      document.getElementById("gateMVal").textContent = engine.m.toFixed(2);
+      document.getElementById("gateHVal").textContent = engine.h.toFixed(2);
+      document.getElementById("gateNVal").textContent = engine.n.toFixed(2);
+
+      document.getElementById("gateMBar").style.width = `${(engine.m * 100).toFixed(0)}%`;
+      document.getElementById("gateHBar").style.width = `${(engine.h * 100).toFixed(0)}%`;
+      document.getElementById("gateNBar").style.width = `${(engine.n * 100).toFixed(0)}%`;
+
+      const phase = engine.getPhaseKey();
+      const badge = document.getElementById("phaseBadge");
+      const eduBody = document.getElementById("eduBody");
+
+      badge.className = "phase-badge";
+      if (phase === "depol") {
+        badge.classList.add("phase-depol");
+        badge.textContent = dict.phaseDepol;
+        eduBody.textContent = dict.eduDepol;
+      } else if (phase === "repol") {
+        badge.classList.add("phase-repol");
+        badge.textContent = dict.phaseRepol;
+        eduBody.textContent = dict.eduRepol;
+      } else if (phase === "hyper") {
+        badge.classList.add("phase-hyper");
+        badge.textContent = dict.phaseHyper;
+        eduBody.textContent = dict.eduHyper;
+      } else if (phase === "sub") {
+        badge.classList.add("phase-depol");
+        badge.textContent = dict.phaseSub;
+        eduBody.textContent = dict.eduSub;
+      } else {
+        badge.classList.add("phase-rest");
+        badge.textContent = dict.phaseRest;
+        eduBody.textContent = dict.eduRest;
+      }
+    }
+
+    function loop() {
+      if (!paused) {
+        engine.step(0.14 * speeds[speedIdx]);
+      }
+      viz.updateIons(paused);
+      viz.drawMembrane(currentLang);
+      viz.drawScope();
+      updateTelemetryUI();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", () => viz.resizeCanvases());
+    window.addEventListener("load", () => {
+      viz.resizeCanvases();
+      applyTranslations();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

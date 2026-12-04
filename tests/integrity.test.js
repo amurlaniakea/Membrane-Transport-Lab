@@ -5,6 +5,7 @@ test("repository files, AGPL-3.0 license, trilingual UI and scientific DOI are p
   const html = fs.readFileSync("index.html", "utf8");
   const readme = fs.readFileSync("README.md", "utf8");
   const license = fs.readFileSync("LICENSE", "utf8");
+  assert.ok(license.length > 10000);
   assert.match(license, /GNU AFFERO GENERAL PUBLIC LICENSE/);
   assert.match(html, /SPDX-License-Identifier: AGPL-3.0-or-later/);
   assert.match(html, /data-lang="es"/);

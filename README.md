@@ -6,6 +6,8 @@ Simulador didáctico interactivo de **potencial de acción**, **canales iónicos
 
 > «Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»
 
+![Membrane-Transport-Lab — Action Potential & Ion Channels](assets/screenshot.png)
+
 ## Enlaces rápidos
 - **Demo en vivo (GitHub Pages):** https://amurlaniakea.github.io/Membrane-Transport-Lab/
 - **Repositorio:** https://github.com/amurlaniakea/Membrane-Transport-Lab
